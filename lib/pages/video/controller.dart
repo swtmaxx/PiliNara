@@ -129,6 +129,7 @@ class VideoDetailController extends GetxController
   static final _random = Random();
   List<int> _shuffledPages = [];
   int _shufflePageIdx = 0;
+  late bool _isLocalMediaList = false;
   late final RxList<MediaListItemModel> mediaList = <MediaListItemModel>[].obs;
   late String watchLaterTitle;
 
@@ -607,7 +608,12 @@ class VideoDetailController extends GetxController
     } else if (isPlayAll) {
       watchLaterTitle = args['favTitle'];
       _listOrder = args['desc'] == true ? ListOrder.desc : ListOrder.asc;
-      getMediaList();
+      if (args['mediaList'] case List<MediaListItemModel> list) {
+        _isLocalMediaList = true;
+        mediaList.value = list;
+      } else {
+        getMediaList();
+      }
     }
 
     tabCtr = TabController(
@@ -629,6 +635,20 @@ class VideoDetailController extends GetxController
     bool isLoadPrevious = false,
     int? pn,
   }) async {
+    if (_isLocalMediaList) {
+      if (isReverse) {
+        mediaList.value = mediaList.reversed.toList();
+        for (final item in mediaList) {
+          if (item.cid != null) {
+            try {
+              ugcIntroCtr.onChangeEpisode(item);
+            } catch (_) {}
+            break;
+          }
+        }
+      }
+      return;
+    }
     final count = args['count'];
     if (!isReverse && !isLoadPrevious) {
       if (_listOrder.isShuffle && pn == null) {
@@ -780,7 +800,7 @@ class VideoDetailController extends GetxController
             getMediaList(isReverse: true);
           }
         },
-        loadPrevious: args['isContinuePlaying'] == true
+        loadPrevious: !_isLocalMediaList && args['isContinuePlaying'] == true
             ? () => getMediaList(isLoadPrevious: true)
             : null,
         onDelete:
