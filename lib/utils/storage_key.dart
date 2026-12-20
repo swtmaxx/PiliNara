@@ -362,7 +362,8 @@ abstract final class SettingBoxKey {
       remarkReplaceName = 'remarkReplaceName',
       appFont = 'appFont',
       customAppFont = 'customAppFont',
-      customAppFontNames = 'customAppFontNames';
+      customAppFontNames = 'customAppFontNames',
+      localDynamicGroups = 'localDynamicGroups';
 }
 
 abstract final class LocalCacheKey {
