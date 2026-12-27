@@ -57,6 +57,18 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
         physics: const AlwaysScrollableScrollPhysics(),
         controller: controller.scrollController,
         slivers: [
+          Obx(() {
+            final skipped = controller.skippedHeadCount.value;
+            if (skipped <= 0) {
+              return const SliverToBoxAdapter(child: SizedBox.shrink());
+            }
+            return SliverToBoxAdapter(
+              child: DateJumpFoldedHeadBanner(
+                skippedCount: skipped,
+                onRestore: controller.restoreSkippedHead,
+              ),
+            );
+          }),
           SliverPadding(
             padding: const EdgeInsets.only(bottom: 100),
             sliver: buildPage(
