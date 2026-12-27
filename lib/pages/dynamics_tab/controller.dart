@@ -100,7 +100,9 @@ class DynamicsTabController
     final prevLen = loadingState.value.dataOrNull?.length ?? 0;
     await queryData(false);
     final list = loadingState.value.dataOrNull ?? const <DynamicItemModel>[];
-    if (offset == prevOffset && list.length == prevLen) {
+    if (offset == null ||
+        offset!.isEmpty ||
+        (offset == prevOffset && list.length == prevLen)) {
       isEnd = true;
     }
     return DynamicsDateJumpMixin.findOldestTs(list);
