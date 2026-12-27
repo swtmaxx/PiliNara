@@ -6,6 +6,7 @@ import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamics_type.dart';
 import 'package:PiliPlus/models/dynamics/result.dart';
 import 'package:PiliPlus/pages/dynamics/controller.dart';
+import 'package:PiliPlus/pages/dynamics/widgets/date_jump.dart';
 import 'package:PiliPlus/pages/dynamics/widgets/dynamic_panel.dart';
 import 'package:PiliPlus/pages/dynamics_tab/controller.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
@@ -95,11 +96,12 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
   }
 
   Widget _itemBuilder(List<DynamicItemModel> list, int index) {
-    if (index == list.length - 1) {
+    controller.notifyItemBuilt(index);
+    if (index == list.length - 1 && !controller.isDateJumping) {
       controller.onLoadMore();
     }
     final item = list[index];
-    return DynamicPanel(
+    final panel = DynamicPanel(
       item: item,
       onRemove: (idStr) => controller.onRemove(index, idStr),
       onBlock: () => controller.onBlock(index),
@@ -109,5 +111,13 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
         controller.loadingState.refresh();
       },
     );
+    return Obx(() {
+      final isHighlighted = controller.highlightedIndex.value == index;
+      return DateJumpHighlightWrapper(
+        key: isHighlighted ? controller.targetItemKey : null,
+        isHighlighted: isHighlighted,
+        child: panel,
+      );
+    });
   }
 }
