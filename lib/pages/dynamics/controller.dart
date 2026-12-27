@@ -106,8 +106,8 @@ class DynamicsController
   Future<void> showRefresh() =>
       _showRefreshFor(controller);
 
-  Future<void> _showRefreshFor(DynamicsTabController? ctr) {
-    final refreshState = ctr?.refreshKey.currentState;
+  Future<void> _showRefreshFor(CommonController? ctr) {
+    final refreshState = ctr?.refreshKey?.currentState;
     if (refreshState != null) {
       return ctr!.showRefresh();
     }
