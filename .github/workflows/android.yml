@@ -23,6 +23,18 @@ on:
                 default: ""
                 type: string
 
+            arm64_only:
+                description: "Build arm64-v8a APK only"
+                required: false
+                default: true
+                type: boolean
+
+            dev:
+                description: "Build dev coexisting package (com.example.pilinara.dev)"
+                required: false
+                default: false
+                type: boolean
+
 jobs:
     android:
         if: ${{ github.event_name == 'pull_request' || github.event.inputs.build_android == 'true' }}
@@ -96,13 +108,25 @@ jobs:
               run: lib/scripts/build.ps1 android
 
             - name: flutter build apk
-              run: flutter build apk --release --split-per-abi --dart-define-from-file=pili_release.json --pub
+              run: |
+                  EXTRA_ARGS=""
+                  if [ "${{ github.event.inputs.arm64_only }}" != "false" ]; then
+                    EXTRA_ARGS="$EXTRA_ARGS --target-platform android-arm64"
+                  fi
+                  if [ "${{ github.event.inputs.dev }}" = "true" ]; then
+                    EXTRA_ARGS="$EXTRA_ARGS -Pdev"
+                  fi
+                  flutter build apk --release --split-per-abi --dart-define-from-file=pili_release.json --pub $EXTRA_ARGS
 
             - name: rename
               run: |
+                  SUFFIX=""
+                  if [ "${{ github.event.inputs.dev }}" = "true" ]; then
+                    SUFFIX="_dev"
+                  fi
                   for file in build/app/outputs/flutter-apk/app-*-release.apk; do
                     abi=$(echo "$file" | sed -E 's|.*app-(.*)-release\.apk|\1|')
-                    mv "$file" "PiliNara_android_${{ env.version }}_${abi}.apk"
+                    mv "$file" "PiliNara_android_${{ env.version }}${SUFFIX}_${abi}.apk"
                   done
               shell: bash
 
@@ -124,6 +148,7 @@ jobs:
                   path: PiliNara_android_*_arm64-v8a.apk
 
             - name: 上传
+              if: ${{ github.event.inputs.arm64_only == 'false' }}
               uses: actions/upload-artifact@v7
               with:
                   archive: false
@@ -131,6 +156,7 @@ jobs:
                   path: PiliNara_android_*_armeabi-v7a.apk
 
             - name: 上传
+              if: ${{ github.event.inputs.arm64_only == 'false' }}
               uses: actions/upload-artifact@v7
               with:
                   archive: false
